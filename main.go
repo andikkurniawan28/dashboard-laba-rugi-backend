@@ -1,0 +1,38 @@
+package main
+
+import (
+	"database/sql"
+	"log"
+
+	_ "github.com/go-sql-driver/mysql"
+	"github.com/gofiber/fiber/v2"
+	"github.com/gofiber/fiber/v2/middleware/cors"
+)
+
+var db *sql.DB
+
+func main() {
+	var err error
+	dsn := "root:@tcp(127.0.0.1:3306)/mysaas"
+	db, err = sql.Open("mysql", dsn)
+	if err != nil {
+		log.Fatal(err)
+	}
+	defer db.Close()
+
+	app := fiber.New()
+	app.Use(cors.New())
+
+	// ===== Auth =====
+	app.Post("/api/login", loginProcess)
+
+	// ===== ProfitLoss CRUD =====
+	app.Get("/api/profitloss/stats", getProfitLossStats)
+	app.Get("/api/profitloss", getAllProfitLoss)
+	app.Get("/api/profitloss/:id", getProfitLossByID)
+	app.Post("/api/profitloss", createProfitLoss)
+	app.Put("/api/profitloss/:id", updateProfitLoss)
+	app.Delete("/api/profitloss/:id", deleteProfitLoss)
+
+	log.Fatal(app.Listen(":3001"))
+}
