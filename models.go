@@ -16,8 +16,17 @@ type User struct {
 
 type ProfitLoss struct {
 	ID         int     `json:"id"`
+	UserID     int     `json:"user_id"`
 	Date       string  `json:"date"`
 	Revenue    float64 `json:"revenue"`
 	Expense    float64 `json:"expense"`
 	ProfitLoss float64 `json:"profitloss"`
+}
+
+type StatsRequest struct {
+	UserID int `json:"user_id"`
+}
+
+type UserRequest struct {
+	UserID int64 `json:"user_id"`
 }

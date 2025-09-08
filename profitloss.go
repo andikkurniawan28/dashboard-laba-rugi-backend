@@ -21,7 +21,19 @@ func atoi(s string) int {
 
 // GET all
 func getAllProfitLoss(c *fiber.Ctx) error {
-	rows, err := db.Query("SELECT id, date, revenue, expense, profitloss FROM profit_losses ORDER BY date DESC")
+	req := new(struct {
+		UserID int `json:"userID"`
+	})
+	if err := c.BodyParser(req); err != nil {
+		return c.Status(400).JSON(fiber.Map{"error": "invalid input"})
+	}
+
+	rows, err := db.Query(`
+        SELECT id, date, revenue, expense, profitloss 
+        FROM profit_losses 
+        WHERE user_id = ? 
+        ORDER BY date DESC
+    `, req.UserID)
 	if err != nil {
 		return c.Status(500).JSON(fiber.Map{"error": err.Error()})
 	}
@@ -60,6 +72,11 @@ func createProfitLoss(c *fiber.Ctx) error {
 		return c.Status(400).JSON(fiber.Map{"error": "invalid input"})
 	}
 
+	// validasi user_id
+	if pl.UserID == 0 {
+		return c.Status(400).JSON(fiber.Map{"error": "user_id is required"})
+	}
+
 	var exists int
 	err := db.QueryRow("SELECT COUNT(*) FROM profit_losses WHERE date = ?", pl.Date).Scan(&exists)
 	if err != nil {
@@ -70,8 +87,8 @@ func createProfitLoss(c *fiber.Ctx) error {
 	}
 
 	pl.ProfitLoss = pl.Revenue - pl.Expense
-	res, err := db.Exec("INSERT INTO profit_losses (date, revenue, expense, profitloss) VALUES (?, ?, ?, ?)",
-		pl.Date, pl.Revenue, pl.Expense, pl.ProfitLoss)
+	res, err := db.Exec("INSERT INTO profit_losses (user_id, date, revenue, expense, profitloss) VALUES (?, ?, ?, ?, ?)",
+		pl.UserID, pl.Date, pl.Revenue, pl.Expense, pl.ProfitLoss)
 	if err != nil {
 		return c.Status(500).JSON(fiber.Map{"error": err.Error()})
 	}
@@ -109,7 +126,17 @@ func deleteProfitLoss(c *fiber.Ctx) error {
 
 // GET stats (sama seperti yang sebelumnya)
 func getProfitLossStats(c *fiber.Ctx) error {
-	rows, err := db.Query("SELECT id, date, revenue, expense, profitloss FROM profit_losses ORDER BY date ASC")
+	req := new(StatsRequest)
+	if err := c.BodyParser(req); err != nil {
+		return c.Status(400).JSON(fiber.Map{"error": "invalid input"})
+	}
+
+	rows, err := db.Query(`
+        SELECT id, date, revenue, expense, profitloss 
+        FROM profit_losses 
+        WHERE user_id = ? 
+        ORDER BY date ASC
+    `, req.UserID)
 	if err != nil {
 		return c.Status(500).JSON(fiber.Map{"error": err.Error()})
 	}

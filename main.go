@@ -27,8 +27,8 @@ func main() {
 	app.Post("/api/login", loginProcess)
 
 	// ===== ProfitLoss CRUD =====
-	app.Get("/api/profitloss/stats", getProfitLossStats)
-	app.Get("/api/profitloss", getAllProfitLoss)
+	app.Post("/api/profitloss/stats", getProfitLossStats)
+	app.Post("/api/profitloss/list", getAllProfitLoss)
 	app.Get("/api/profitloss/:id", getProfitLossByID)
 	app.Post("/api/profitloss", createProfitLoss)
 	app.Put("/api/profitloss/:id", updateProfitLoss)
